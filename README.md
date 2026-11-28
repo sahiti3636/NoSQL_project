@@ -100,11 +100,13 @@ etl/engines/    mongodb.py, hive.py, mapreduce.py, pig.py, hadoop_common.py,
 mapreduce/src/  MapReduce Java jobs (parse, Q1, Q2, Q3, counts, RunJobs)
 pig/src/        Pig Java UDF (byte-order key for Q2 ties)
 docker/hadoop/  container for Pig and MapReduce: Hadoop 3.3.6, Pig 0.18.0, JDK 8
-sql/            PostgreSQL schema, report views, row-by-row comparison query
+sql/            PostgreSQL schema, report views, run inspection, row-by-row comparison query
 reference/      Python reference implementation and expected results
 tests/          unit tests, smoke test (2,038 tricky lines), database tests
 scripts/        benchmarks, setup checks, reference check, Windows smoke-test launcher
-docs/           architecture, one page per engine, benchmarks, validation evidence, sample outputs
+docs/           architecture, database schema, one page per engine, benchmarks, validation,
+                sample outputs, screenshots
+presentation/   video slides, demo script and demo queries
 report/         final report and Phase 1 report (IEEE format, LaTeX + PDF)
 project_handwritten_discussion_architecture/   Phase 1 handwritten design notes
 ```
@@ -113,7 +115,8 @@ project_handwritten_discussion_architecture/   Phase 1 handwritten design notes
 
 - [Final report (PDF)](report/final_report.pdf) · [Phase 1 report (PDF)](report/phase1_report.pdf)
 - [Architecture](docs/ARCHITECTURE.md) · [MongoDB](docs/mongodb_engine.md) · [Hive](docs/hive_engine.md) · [MapReduce](docs/mapreduce_engine.md) · [Pig](docs/pig_engine.md)
-- [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Sample outputs](docs/sample_outputs/)
+- [Database schema and load scripts](docs/DATABASE.md) · [ER diagram](docs/schema_er.png)
+- [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Sample outputs](docs/sample_outputs/) · [Screenshots](docs/screenshots/)
 - [Setup](SETUP.md) · [Windows](docs/WINDOWS.md) · [Project summary](PROJECT_SUMMARY.md)
 
 ## Team

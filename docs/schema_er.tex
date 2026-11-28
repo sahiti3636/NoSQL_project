@@ -1,0 +1,154 @@
+% ER diagram of the PostgreSQL schema in sql/schema.sql (schema "etl").
+% Build:  tectonic docs/schema_er.tex  &&  pdftoppm -r 220 -png -singlefile docs/schema_er.pdf docs/schema_er
+\documentclass[border=8pt]{standalone}
+\usepackage[sfdefault]{FiraSans}
+\usepackage[scale=0.88]{FiraMono}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart,arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{pDark}{HTML}{3B2A9E}
+\definecolor{pViolet}{HTML}{8B5CF6}
+\definecolor{pCyan}{HTML}{4FC3F7}
+\definecolor{pLight}{HTML}{F2EEFF}
+\definecolor{ink}{HTML}{23213A}
+\definecolor{mute}{HTML}{6B6880}
+\tikzset{
+  tbl/.style={rectangle split, rectangle split parts=2, draw=pViolet, line width=1.1pt,
+              rectangle split part fill={pDark,white}, rounded corners=3pt,
+              inner sep=5pt, text=ink, font=\small, align=left},
+  fk/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.2pt, draw=pViolet},
+  lbl/.style={font=\scriptsize\ttfamily, text=pDark, fill=white, inner sep=1.5pt},
+}
+% \head{name}{note}  and one row per column: \r{key}{column}{type}
+\newcommand{\head}[2]{\textcolor{white}{\bfseries\large\ttfamily #1}\ifx&#2&\else\\[-1pt]\textcolor{pLight}{\scriptsize #2}\fi}
+\newcommand{\pk}{\textcolor{pDark}{\bfseries PK}}
+\newcommand{\fk}{\textcolor{pViolet}{\bfseries FK}}
+\newcommand{\pf}{\textcolor{pDark}{\bfseries PK}\,\textcolor{pViolet}{\bfseries FK}}
+\newcommand{\ty}[1]{\textcolor{mute}{\ttfamily\footnotesize #1}}
+\newenvironment{cols}{\begin{tabular}{@{}l@{\hspace{6pt}}l@{\hspace{10pt}}l@{}}}{\end{tabular}}
+\newcommand{\col}[3]{#1 & \ttfamily #2 & \ty{#3}\\}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ------------------------------------------------------------------ top row
+\node[tbl] (qdef) at (0,9.2) {\head{query\_def}{the three queries (q1, q2, q3)}
+  \nodepart{two}\begin{cols}
+  \col{\pk}{query\_id}{text}
+  \col{}{query\_name}{text, unique}
+  \col{}{description}{text}
+  \end{cols}};
+
+\node[tbl, anchor=north] (qexec) at (11.0,11.3) {\head{query\_execution}{one row per query per batch + final}
+  \nodepart{two}\begin{cols}
+  \col{\fk}{run\_id}{uuid}
+  \col{\fk}{query\_id}{text}
+  \col{\fk}{batch\_id}{int, NULL = final}
+  \col{}{executed\_at}{timestamptz}
+  \col{}{duration\_ms}{bigint}
+  \col{}{row\_count}{int}
+  \col{}{fingerprint}{char(64), SHA-256}
+  \end{cols}\\[2pt]
+  {\scriptsize\color{mute} unique (run\_id, query\_id, batch\_id)}};
+
+\node[tbl, anchor=north, rectangle split part fill={pViolet,white}] (views) at (21.0,11.3) {\head{report views}{read by \texttt{etl report}}
+  \nodepart{two}\ttfamily\small
+  v\_run\_report\\ v\_batch\_report\\ v\_q1\_final\\ v\_q2\_final {\rmfamily\scriptsize\color{mute}(adds rank)}\\
+  v\_q3\_final\\ v\_run\_integrity\\ v\_equivalence\\ v\_pipeline\_comparison};
+
+% ------------------------------------------------------------------ middle row
+\node[tbl, anchor=north] (run) at (0,5.6) {\head{etl\_run}{one row per run}
+  \nodepart{two}\begin{cols}
+  \col{\pk}{run\_id}{uuid}
+  \col{}{pipeline}{text: mongodb | hive | mapreduce | pig}
+  \col{}{batch\_size}{int}
+  \col{}{status}{text: running | succeeded | failed}
+  \col{}{started\_at, finished\_at}{timestamptz}
+  \col{}{runtime\_ms}{bigint}
+  \col{}{total\_records}{bigint}
+  \col{}{valid\_records}{bigint}
+  \col{}{malformed\_records}{bigint}
+  \col{}{num\_batches}{int}
+  \col{}{avg\_batch\_size}{numeric, generated}
+  \col{}{input\_sha256}{char(64)}
+  \col{}{input\_manifest}{jsonb}
+  \col{}{environment}{jsonb}
+  \col{}{error\_message}{text}
+  \end{cols}\\[2pt]
+  {\scriptsize\color{mute} unique (run\_id, pipeline);\enspace valid + malformed = total}};
+
+\node[tbl, anchor=north] (batch) at (11.0,4.2) {\head{etl\_batch}{one row per batch}
+  \nodepart{two}\begin{cols}
+  \col{\pf}{run\_id}{uuid}
+  \col{\pk}{batch\_id}{int, from 1}
+  \col{}{record\_count}{int}
+  \col{}{valid\_records}{int}
+  \col{}{malformed\_records}{int}
+  \col{}{first\_line\_no}{bigint}
+  \col{}{last\_line\_no}{bigint}
+  \col{}{source\_pieces}{jsonb}
+  \col{}{started\_at, finished\_at}{timestamptz}
+  \col{}{duration\_ms}{bigint}
+  \end{cols}\\[2pt]
+  {\scriptsize\color{mute} last $-$ first + 1 = record\_count}};
+
+\node[tbl, anchor=north] (mal) at (21.0,2.6) {\head{malformed\_record}{lines that failed parsing}
+  \nodepart{two}\begin{cols}
+  \col{\fk}{run\_id}{uuid}
+  \col{\fk}{batch\_id}{int}
+  \col{}{raw\_line}{text, unchanged}
+  \end{cols}};
+
+% ------------------------------------------------------------------ bottom row: result tables
+\node[tbl, anchor=north] (q1) at (2.2,-4.6) {\head{q1\_daily\_traffic}{}
+  \nodepart{two}\begin{cols}
+  \col{\fk}{run\_id, pipeline}{uuid, text}
+  \col{\fk}{batch\_id}{int, NULL = final}
+  \col{}{executed\_at}{timestamptz}
+  \col{}{log\_date}{date}
+  \col{}{status\_code}{int}
+  \col{}{request\_count}{bigint}
+  \col{}{total\_bytes}{bigint}
+  \end{cols}};
+
+\node[tbl, anchor=north] (q2) at (11.2,-4.6) {\head{q2\_top\_resources}{}
+  \nodepart{two}\begin{cols}
+  \col{\fk}{run\_id, pipeline}{uuid, text}
+  \col{\fk}{batch\_id}{int, NULL = final}
+  \col{}{executed\_at}{timestamptz}
+  \col{}{resource\_path}{text}
+  \col{}{request\_count}{bigint}
+  \col{}{total\_bytes}{bigint}
+  \col{}{distinct\_host\_count}{bigint}
+  \end{cols}};
+
+\node[tbl, anchor=north] (q3) at (20.2,-4.6) {\head{q3\_hourly\_errors}{}
+  \nodepart{two}\begin{cols}
+  \col{\fk}{run\_id, pipeline}{uuid, text}
+  \col{\fk}{batch\_id}{int, NULL = final}
+  \col{}{executed\_at}{timestamptz}
+  \col{}{log\_date}{date}
+  \col{}{log\_hour}{int, 0--23}
+  \col{}{error\_request\_count}{bigint}
+  \col{}{total\_request\_count}{bigint}
+  \col{}{error\_rate}{double precision}
+  \col{}{distinct\_error\_hosts}{bigint}
+  \end{cols}};
+
+\begin{scope}[on background layer]
+  \node[draw=pDark, dashed, line width=1pt, rounded corners=8pt, fill=pLight, inner sep=10pt,
+        fit=(q1)(q2)(q3)] (res) {};
+\end{scope}
+\node[anchor=south west, font=\bfseries\small, text=pDark] at ($(res.south west)+(0.25,-0.62)$)
+  {Result tables: batch\_id 1..n = that batch's result;\enspace batch\_id NULL = the exact whole-run result};
+
+% ------------------------------------------------------------------ foreign keys (child -> parent)
+\draw[fk] (batch.west |- run.east) -- node[lbl, above] {run\_id} (run.east);
+\draw[fk] ($(qexec.south west)+(0,0.45)$) -| node[lbl, pos=0.75, right] {run\_id} ($(run.north)+(2.6,0)$);
+\draw[fk] (qexec.south) -- node[lbl, right] {run\_id, batch\_id} (batch.north);
+\draw[fk] (qdef.east -| qexec.west) -- node[lbl, above] {query\_id} (qdef.east);
+\draw[fk] (mal.west) -- node[lbl, above] {run\_id, batch\_id} (mal.west -| batch.east);
+\draw[fk] (res.north -| run.south) -- node[lbl, right] {run\_id, pipeline} (run.south);
+\draw[fk] (res.north -| batch.south) -- node[lbl, right] {run\_id, batch\_id} (batch.south);
+
+\end{tikzpicture}
+\end{document}

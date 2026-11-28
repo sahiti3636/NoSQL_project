@@ -1,0 +1,145 @@
+-- Output of: docker compose exec -T postgres psql -U etl -d nasa_etl -v run_id=0e1e6acd-ead3-4466-9003-573a44a13a08 < sql/inspect_run.sql
+
+== 1. etl_run: one row per run (metadata and totals) ==
+                run_id                | pipeline  |  status   | batch_size | num_batches | avg_batch_size | total_records | valid_records | malformed_records | runtime_s |          started_at           |          finished_at          |                           input_sha256                           
+--------------------------------------+-----------+-----------+------------+-------------+----------------+---------------+---------------+-------------------+-----------+-------------------------------+-------------------------------+------------------------------------------------------------------
+ 0e1e6acd-ead3-4466-9003-573a44a13a08 | mapreduce | succeeded |     500000 |           7 |      494516.14 |       3461613 |       3461612 |                 1 |     65.58 | 2026-11-25 14:19:40.557764+00 | 2026-11-25 14:20:46.132988+00 | 7638ea586a9783858af74e0575c8b612e51d90795af04eeb7fbb05eb7edcb5e6
+
+== 2. etl_batch: one row per batch (IDs start at 1; line range in the input) ==
+ batch_id | record_count | valid_records | malformed_records | first_line_no | last_line_no | batch_s |                                                                                                                            source_pieces                                                                                                                            
+----------+--------------+---------------+-------------------+---------------+--------------+---------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        1 |       500000 |        500000 |                 0 |             1 |       500000 |    7.05 | [{"file": "NASA_access_log_Jul95", "byte_end": 54746760, "byte_start": 0, "last_line_no": 500000, "first_line_no": 1}]
+        2 |       500000 |        500000 |                 0 |        500001 |      1000000 |    6.49 | [{"file": "NASA_access_log_Jul95", "byte_end": 108767954, "byte_start": 54746760, "last_line_no": 1000000, "first_line_no": 500001}]
+        3 |       500000 |        500000 |                 0 |       1000001 |      1500000 |    6.39 | [{"file": "NASA_access_log_Jul95", "byte_end": 163018825, "byte_start": 108767954, "last_line_no": 1500000, "first_line_no": 1000001}]
+        4 |       500000 |        499999 |                 1 |       1500001 |      2000000 |    6.59 | [{"file": "NASA_access_log_Jul95", "byte_end": 205242368, "byte_start": 163018825, "last_line_no": 1891715, "first_line_no": 1500001}, {"file": "NASA_access_log_Aug95", "byte_end": 11508667, "byte_start": 0, "last_line_no": 2000000, "first_line_no": 1891716}]
+        5 |       500000 |        500000 |                 0 |       2000001 |      2500000 |    6.74 | [{"file": "NASA_access_log_Aug95", "byte_end": 64807740, "byte_start": 11508667, "last_line_no": 2500000, "first_line_no": 2000001}]
+        6 |       500000 |        500000 |                 0 |       2500001 |      3000000 |    6.81 | [{"file": "NASA_access_log_Aug95", "byte_end": 118466553, "byte_start": 64807740, "last_line_no": 3000000, "first_line_no": 2500001}]
+        7 |       461613 |        461613 |                 0 |       3000001 |      3461613 |    6.07 | [{"file": "NASA_access_log_Aug95", "byte_end": 167813770, "byte_start": 118466553, "last_line_no": 3461613, "first_line_no": 3000001}]
+
+== 3. query_execution: one row per query per batch, plus the final whole-run result (batch_id empty) ==
+ query_id | scope | row_count | query_s | fingerprint_prefix |          executed_at          
+----------+-------+-----------+---------+--------------------+-------------------------------
+ q1       | 1     |        35 |    1.02 | 0c7b8c773b85670a   | 2026-11-25 14:19:47.767456+00
+ q1       | 2     |        34 |    1.03 | fff29d6949074096   | 2026-11-25 14:19:54.439174+00
+ q1       | 3     |        44 |    0.88 | f1e14895cdc5a950   | 2026-11-25 14:20:01.005326+00
+ q1       | 4     |        55 |    0.89 | 47b6a94f64643dba   | 2026-11-25 14:20:07.7732+00
+ q1       | 5     |        54 |    1.18 | c0d3dc1f5dc3a3ca   | 2026-11-25 14:20:14.705301+00
+ q1       | 6     |        53 |    1.18 | f31954ae9afeb18d   | 2026-11-25 14:20:21.700126+00
+ q1       | 7     |        44 |    0.88 | 4c5ae97c9dbe9170   | 2026-11-25 14:20:27.969458+00
+ q1       | final |       295 |    5.13 | 5833e8e18faed82d   | 2026-11-25 14:20:46.094607+00
+ q2       | 1     |        20 |    1.98 | 9759523b80e58e12   | 2026-11-25 14:19:47.767456+00
+ q2       | 2     |        20 |    1.63 | bfd89f7176acd161   | 2026-11-25 14:19:54.439174+00
+ q2       | 3     |        20 |    1.57 | 5b6ab3ac96cd00c1   | 2026-11-25 14:20:01.005326+00
+ q2       | 4     |        20 |    1.54 | e7ecfbefb024fe27   | 2026-11-25 14:20:07.7732+00
+ q2       | 5     |        20 |    1.71 | 5f38b4fde2f7dc80   | 2026-11-25 14:20:14.705301+00
+ q2       | 6     |        20 |    1.54 | f099abcb2e22c19c   | 2026-11-25 14:20:21.700126+00
+ q2       | 7     |        20 |    1.44 | 93c50de5d495ef14   | 2026-11-25 14:20:27.969458+00
+ q2       | final |        20 |    7.35 | d5af90695df6ca6e   | 2026-11-25 14:20:46.094607+00
+ q3       | 1     |       153 |    0.78 | b46003e53001cc91   | 2026-11-25 14:19:47.767456+00
+ q3       | 2     |       154 |    0.67 | ed7a1b98017e90b6   | 2026-11-25 14:19:54.439174+00
+ q3       | 3     |       186 |    0.67 | 1a6a189a42831736   | 2026-11-25 14:20:01.005326+00
+ q3       | 4     |       222 |    1.08 | 3f52b8c002f36f3d   | 2026-11-25 14:20:07.7732+00
+ q3       | 5     |       241 |    0.67 | 3ff2903fb698c799   | 2026-11-25 14:20:14.705301+00
+ q3       | 6     |       234 |    0.78 | f7658fb56f07c92b   | 2026-11-25 14:20:21.700126+00
+ q3       | 7     |       185 |    0.56 | 521492e1a8cacfb5   | 2026-11-25 14:20:27.969458+00
+ q3       | final |      1369 |    3.34 | 855e8af68d935834   | 2026-11-25 14:20:46.094607+00
+
+== 4. Rows stored per result table (per-batch results + final results) ==
+   result_table   | scope | rows 
+------------------+-------+------
+ q1_daily_traffic | 1     |   35
+ q1_daily_traffic | 2     |   34
+ q1_daily_traffic | 3     |   44
+ q1_daily_traffic | 4     |   55
+ q1_daily_traffic | 5     |   54
+ q1_daily_traffic | 6     |   53
+ q1_daily_traffic | 7     |   44
+ q1_daily_traffic | final |  295
+ q2_top_resources | 1     |   20
+ q2_top_resources | 2     |   20
+ q2_top_resources | 3     |   20
+ q2_top_resources | 4     |   20
+ q2_top_resources | 5     |   20
+ q2_top_resources | 6     |   20
+ q2_top_resources | 7     |   20
+ q2_top_resources | final |   20
+ q3_hourly_errors | 1     |  153
+ q3_hourly_errors | 2     |  154
+ q3_hourly_errors | 3     |  186
+ q3_hourly_errors | 4     |  222
+ q3_hourly_errors | 5     |  241
+ q3_hourly_errors | 6     |  234
+ q3_hourly_errors | 7     |  185
+ q3_hourly_errors | final | 1369
+
+== 5. q1_daily_traffic, final result (first 10 of the rows) ==
+ pipeline  | batch_id |          executed_at          |  log_date  | status_code | request_count | total_bytes 
+-----------+----------+-------------------------------+------------+-------------+---------------+-------------
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |         200 |         58033 |  1617409574
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |         302 |          2568 |      218465
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |         304 |          3797 |           0
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |         404 |           316 |           0
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-02 |         200 |         54492 |  1531584293
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-02 |         302 |          2370 |      195795
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-02 |         304 |          3107 |           0
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-02 |         403 |             5 |           0
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-02 |         404 |           291 |           0
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-03 |         200 |         81351 |  2085066566
+
+== 6. q2_top_resources, final result (all 20, ranked by the view v_q2_final) ==
+ rank |                  resource_path                  | request_count | total_bytes | distinct_host_count 
+------+-------------------------------------------------+---------------+-------------+---------------------
+    1 | /images/NASA-logosmall.gif                      |        208717 |   131721024 |               81507
+    2 | /images/KSC-logosmall.gif                       |        164969 |   169355844 |               85155
+    3 | /images/MOSAIC-logosmall.gif                    |        127911 |    40592838 |               54902
+    4 | /images/USA-logosmall.gif                       |        127077 |    25992252 |               54496
+    5 | /images/WORLD-logosmall.gif                     |        125928 |    73792707 |               54052
+    6 | /images/ksclogo-medium.gif                      |        121575 |   629720966 |               49489
+    7 | /ksc.html                                       |         83878 |   563459795 |               29169
+    8 | /images/launch-logo.gif                         |         76005 |   114683637 |               42555
+    9 | /history/apollo/images/apollo-logo1.gif         |         68894 |    71779389 |               38403
+   10 | /shuttle/countdown/                             |         64722 |   255084701 |               36888
+   11 | /                                               |         63133 |   399267280 |               31756
+   12 | /images/ksclogosmall.gif                        |         61395 |   202018760 |               38842
+   13 | /shuttle/missions/missions.html                 |         47301 |   379380837 |               27550
+   14 | /images/launchmedium.gif                        |         40686 |   445720212 |               24841
+   15 | /htbin/cdt_main.pl                              |         39868 |   143954736 |               12656
+   16 | /shuttle/missions/sts-69/mission-sts-69.html    |         31568 |   317253063 |               18169
+   17 | /shuttle/countdown/liftoff.html                 |         29858 |   112045194 |               14559
+   18 | /icons/menu.xbm                                 |         29189 |    13908584 |               17818
+   19 | /shuttle/missions/sts-69/sts-69-patch-small.gif |         29115 |   212141819 |               18066
+   20 | /icons/blank.xbm                                |         28851 |    13213640 |               17845
+
+== 7. q3_hourly_errors, final result (first 10 rows) ==
+ pipeline  | batch_id |          executed_at          |  log_date  | log_hour | error_request_count | total_request_count | error_rate | distinct_error_hosts 
+-----------+----------+-------------------------------+------------+----------+---------------------+---------------------+------------+----------------------
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        0 |                  24 |                3565 |   0.006732 |                   12
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        1 |                  10 |                3004 |   0.003329 |                    7
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        2 |                  12 |                2268 |   0.005291 |                    9
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        3 |                  16 |                1734 |   0.009227 |                    5
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        4 |                  10 |                1482 |   0.006748 |                    8
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        5 |                   9 |                1343 |   0.006701 |                    5
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        6 |                   4 |                1528 |   0.002618 |                    3
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        7 |                   2 |                1557 |   0.001285 |                    1
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        8 |                   6 |                1927 |   0.003114 |                    4
+ mapreduce |          | 2026-11-25 14:20:46.094607+00 | 1995-07-01 |        9 |                   3 |                2096 |   0.001431 |                    2
+
+== 8. q1_daily_traffic for batch 1 only (a per-batch result, first 5 rows) ==
+ pipeline  | batch_id |          executed_at          |  log_date  | status_code | request_count | total_bytes 
+-----------+----------+-------------------------------+------------+-------------+---------------+-------------
+ mapreduce |        1 | 2026-11-25 14:19:47.767456+00 | 1995-07-01 |         200 |         58033 |  1617409574
+ mapreduce |        1 | 2026-11-25 14:19:47.767456+00 | 1995-07-01 |         302 |          2568 |      218465
+ mapreduce |        1 | 2026-11-25 14:19:47.767456+00 | 1995-07-01 |         304 |          3797 |           0
+ mapreduce |        1 | 2026-11-25 14:19:47.767456+00 | 1995-07-01 |         404 |           316 |           0
+ mapreduce |        1 | 2026-11-25 14:19:47.767456+00 | 1995-07-02 |         200 |         54492 |  1531584293
+
+== 9. malformed_record: lines that failed parsing, stored raw with their batch ==
+ batch_id | chars | raw_line 
+----------+-------+----------
+        4 |     8 | alyssa.p
+
+== 10. v_run_integrity: batch totals add up to the run totals ==
+ pipeline  | total_records | batch_records | num_batches | batch_rows | batch_malformed | consistent 
+-----------+---------------+---------------+-------------+------------+-----------------+------------
+ mapreduce |       3461613 |       3461613 |           7 |          7 |               1 | t
+

@@ -1,0 +1,61 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[sfdefault]{FiraSans}
+\usepackage[scale=0.9]{FiraMono}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,backgrounds}
+\definecolor{pDark}{HTML}{3B2A9E}
+\definecolor{pViolet}{HTML}{8B5CF6}
+\definecolor{pCyan}{HTML}{4FC3F7}
+\definecolor{pPink}{HTML}{E06BDF}
+\definecolor{pLight}{HTML}{F2EEFF}
+\definecolor{ink}{HTML}{23213A}
+\tikzset{
+  stage/.style={rounded corners=5pt, draw=pViolet, line width=1.3pt, fill=pLight,
+                text width=#1, align=center, inner sep=6pt, text=ink, minimum height=2.55cm},
+  stage/.default=4.3cm,
+  store/.style={cylinder, shape border rotate=90, aspect=0.18, draw=pViolet, line width=1.3pt,
+                fill=pLight, text width=3.6cm, align=center, inner sep=4pt, text=ink,
+                minimum height=2.9cm},
+  query/.style={rounded corners=6pt, left color=pViolet, right color=pCyan, draw=none,
+                text width=6.0cm, align=center, inner sep=7pt, text=white, minimum height=1.85cm},
+  io/.style={rounded corners=5pt, draw=pDark, dashed, line width=1pt, fill=white,
+             text width=2.5cm, align=center, inner sep=6pt, text=ink, minimum height=2.55cm},
+  flow/.style={-{Stealth[length=8pt,width=7pt]}, line width=1.6pt, draw=pViolet},
+  title/.style={font=\bfseries\large, text=pDark},
+}
+\newcommand{\T}[1]{{\bfseries\color{pDark}\large #1}\\[3pt]}
+\newcommand{\Q}[2]{{\bfseries\Large #1}\quad{\bfseries\normalsize #2}\\[2pt]}
+\newcommand{\cd}[1]{{\ttfamily #1}}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[font=\normalsize]
+
+% ---- row 1: input -> ingest -> parse -> keep
+\node[io] (in) at (1.55,9.3) {{\bfseries\color{pDark}\large Batch $N$}\\[3pt]1--2 unchanged byte pieces};
+\node[stage=4.5cm, right=0.7cm of in] (ing) {\T{ParseJob (map only)}\cd{TextInputFormat}, lines end at \cd{\textbackslash n}\\\cd{Matcher.find()} with contract regex\\month map from \cd{/contracts}};
+\node[stage=6.0cm, right=0.75cm of ing] (par) {\T{MultipleOutputs}valid $\rightarrow$ \cd{LogRecord} SequenceFile\\(binary: 0x01 and tabs stay safe)\\malformed $\rightarrow$ escaped text\\job counters $\rightarrow$ counts};
+\node[store, right=0.7cm of par] (keep) {\T{\cd{mr\_data/}}\cd{parsed/batch\_*}\\\cd{malformed/batch\_*}};
+\draw[flow] (in) -- (ing);
+\draw[flow] (ing) -- (par);
+\draw[flow] (par) -- (keep);
+% ---- row 2: queries
+\node[query] (q1) at (4.0,4.25) {\Q{Q1}{Q1Job}map (date, status) $\rightarrow$ (1, bytes)\\combiner sums, one reducer};
+\node[query] (q2) at (11.45,4.25) {\Q{Q2}{Q2Job: two jobs}job 1: (count, bytes) per path, top-20 heap\\job 2: distinct hosts of the 20 only};
+\node[query] (q3) at (18.9,4.25) {\Q{Q3}{Q3Job}map (date, hour) $\rightarrow$ partial\\counts + error-host set, merged};
+\coordinate (bus) at (keep.south |- 0,6.35);
+\draw[line width=1.6pt, pViolet] (keep.south) -- (bus);
+\draw[flow] (bus) -| (q1.north);
+\draw[flow] (bus) -| (q2.north);
+\draw[flow] (bus) -| (q3.north);
+\node[fill=white, inner sep=3pt, text=pDark, font=\small\itshape] at ($(q1.north |- bus)!0.5!(q2.north |- bus)$) {this batch's folder};
+% ---- row 3: outputs
+\node[rounded corners=6pt, draw=pDark, line width=1.2pt, fill=pLight, text width=21.9cm, align=center,
+      inner sep=7pt, text=ink] (out) at (11.45,0.95)
+  {{\bfseries\color{pDark}Outputs}\quad \cd{q1.tsv}\,·\,\cd{q2.tsv}\,·\,\cd{q3.tsv}\,·\,\cd{malformed.tsv}
+   \quad$\longrightarrow$\quad loader: \cd{COPY}, one transaction per batch \quad$\longrightarrow$\quad {\bfseries PostgreSQL}\\[3pt]
+   {\color{pDark}\bfseries finalize():} Q1--Q3 over the glob \cd{parsed/batch\_*} + \cd{CountJob};\enspace \cd{RunJobs}: all jobs of a batch in one JVM, 100 ms polling};
+\draw[flow] (q1.south) -- (q1.south |- out.north);
+\draw[flow] (q2.south) -- (q2.south |- out.north);
+\draw[flow] (q3.south) -- (q3.south |- out.north);
+\end{tikzpicture}
+\end{document}
