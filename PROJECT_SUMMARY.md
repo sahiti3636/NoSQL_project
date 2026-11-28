@@ -11,7 +11,7 @@ DAS 839 NoSQL Systems, end-semester project. One ETL and analytics workload over
 | --- | --- |
 | User selects exactly one of Pig, MapReduce, MongoDB, Hive | `python -m etl run --pipeline <pig\|mapreduce\|mongodb\|hive>` ([etl/__main__.py](etl/__main__.py)) |
 | Only the official raw logs; no preprocessing outside the pipeline | Batcher copies unchanged byte slices ([etl/batcher.py](etl/batcher.py)); every engine parses inside itself |
-| Extract host, timestamp, log date, log hour, method, path, protocol, status, bytes; `-` = 0 | Every engine keeps all nine fields ([contracts/README.md](contracts/README.md)); checked field by field |
+| Extract host, timestamp, log date, log hour, method, path, protocol, status, bytes; `-` or missing = 0 | Every engine keeps all nine fields ([contracts/README.md](contracts/README.md)); checked field by field |
 | Malformed records counted, never dropped | Kept with raw text in each engine and in `etl.malformed_record`; counts checked per batch |
 | Same parsing, cleaning and query rules in every pipeline | Shared [contracts/](contracts/) loaded at run time; equivalence proven row by row |
 | Q1 daily traffic, Q2 top 20 resources, Q3 hourly errors | One implementation per engine ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#how-each-engine-does-it)) |

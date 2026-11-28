@@ -120,7 +120,7 @@ SELECT
   if(req RLIKE {self.req}, regexp_extract(req, {self.req}, 2), regexp_extract(req, {self.fb}, 1)),
   if(req RLIKE {self.req}, nvl(regexp_extract(req, {self.req}, 3), ''), ''),
   cast(regexp_extract(line, {env}, 12) AS INT),
-  cast(if(regexp_extract(line, {env}, 13) = '-', '0', regexp_extract(line, {env}, 13)) AS BIGINT)
+  cast(if(nvl(regexp_extract(line, {env}, 13), '') IN ('-', ''), '0', regexp_extract(line, {env}, 13)) AS BIGINT)
 WHERE ok
 INSERT INTO TABLE malformed_records PARTITION (batch_id = {b})
 SELECT line

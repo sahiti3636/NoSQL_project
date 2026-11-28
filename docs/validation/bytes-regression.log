@@ -1,0 +1,62 @@
+# 1. scripts/bytes_old_vs_new.py: old vs new envelope regex, every line of both raw NASA files (acceptance + all 13 captures)
+{'lines': 3461613, 'valid_old': 3461612, 'valid_new': 3461612}
+lines with any difference: 0
+[]
+
+# 2. scripts/bytes_full_regression.py <engine>: full data at 1,000,000 lines per batch, new code, vs the saved 1M run of the same engine (PostgreSQL, read only),
+#    reference/reference_results.json and docs/validation/mongodb-final/. Nothing loaded into PostgreSQL.
+=== reference
+batch 1: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 2: 1,000,000 read, 999,999 valid, 1 malformed; q1 same q2 same q3 same malformed same ['alyssa.p']
+batch 3: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 4: 461,613 read, 461,613 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+final: 3,461,613 read, 3,461,612 valid, 1 malformed; q1 295 rows same q2 20 rows same q3 1369 rows same
+  final q1 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q2 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q3 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+totals batches (3461613, 3461612, 1) final (3461613, 3461612, 1) expected (3461613, 3461612, 1)
+reference vs saved run eec4dc39-fc5c-4d45-87d5-4cdc64ca9fe0: IDENTICAL  (14 s)
+=== mongodb
+batch 1: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 2: 1,000,000 read, 999,999 valid, 1 malformed; q1 same q2 same q3 same malformed same ['alyssa.p']
+batch 3: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 4: 461,613 read, 461,613 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+final: 3,461,613 read, 3,461,612 valid, 1 malformed; q1 295 rows same q2 20 rows same q3 1369 rows same
+  final q1 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q2 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q3 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+totals batches (3461613, 3461612, 1) final (3461613, 3461612, 1) expected (3461613, 3461612, 1)
+mongodb vs saved run c0cd3a04-90cb-4ac3-a5b8-e3bde1553960: IDENTICAL  (101 s)
+=== hive
+batch 1: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 2: 1,000,000 read, 999,999 valid, 1 malformed; q1 same q2 same q3 same malformed same ['alyssa.p']
+batch 3: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 4: 461,613 read, 461,613 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+final: 3,461,613 read, 3,461,612 valid, 1 malformed; q1 295 rows same q2 20 rows same q3 1369 rows same
+  final q1 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q2 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q3 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+totals batches (3461613, 3461612, 1) final (3461613, 3461612, 1) expected (3461613, 3461612, 1)
+hive vs saved run 506f88da-2414-4ad1-95a8-c51b86eac87f: IDENTICAL  (183 s)
+=== pig
+batch 1: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 2: 1,000,000 read, 999,999 valid, 1 malformed; q1 same q2 same q3 same malformed same ['alyssa.p']
+batch 3: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 4: 461,613 read, 461,613 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+final: 3,461,613 read, 3,461,612 valid, 1 malformed; q1 295 rows same q2 20 rows same q3 1369 rows same
+  final q1 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q2 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q3 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+totals batches (3461613, 3461612, 1) final (3461613, 3461612, 1) expected (3461613, 3461612, 1)
+pig vs saved run df5db37a-40a5-4a37-872b-336f45d8eadc: IDENTICAL  (123 s)
+=== mapreduce
+batch 1: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 2: 1,000,000 read, 999,999 valid, 1 malformed; q1 same q2 same q3 same malformed same ['alyssa.p']
+batch 3: 1,000,000 read, 1,000,000 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+batch 4: 461,613 read, 461,613 valid, 0 malformed; q1 same q2 same q3 same malformed same []
+final: 3,461,613 read, 3,461,612 valid, 1 malformed; q1 295 rows same q2 20 rows same q3 1369 rows same
+  final q1 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q2 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+  final q3 vs reference_results.json: same; vs docs/validation/mongodb-final: same
+totals batches (3461613, 3461612, 1) final (3461613, 3461612, 1) expected (3461613, 3461612, 1)
+mapreduce vs saved run 982aad14-dbde-4ef8-89e5-4907f2b67d59: IDENTICAL  (55 s)

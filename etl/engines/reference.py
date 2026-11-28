@@ -93,7 +93,7 @@ class ReferenceEngine(Engine):
             r = self.req.match(request)
             path_ = r.group(2) if r else self.fallback.match(request).group(1)
             agg.add(host, f"{yy}-{self.months[mon]}-{dd}", int(hh), path_, int(status),
-                    0 if nbytes == "-" else int(nbytes))
+                    0 if nbytes in (None, "", "-") else int(nbytes))   # bytes missing, empty or "-" -> 0
         return len(lines)
 
     def process_batch(self, spec: BatchSpec) -> BatchResult:

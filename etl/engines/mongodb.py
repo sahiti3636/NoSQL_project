@@ -151,7 +151,8 @@ class MongoEngine(Engine):
                 "resource_path": field({"$cond": ["$r", _cap("$r.captures", 1), _cap("$f.captures", 0)]}),
                 "protocol_version": field({"$cond": ["$r", {"$ifNull": [_cap("$r.captures", 2), ""]}, ""]}),
                 "status_code": field({"$toInt": _cap("$c", 11)}),
-                "bytes_transferred": field({"$cond": [{"$eq": [_cap("$c", 12), "-"]},
+                # bytes: '-', absent (capture is null) or empty -> 0, else the number
+                "bytes_transferred": field({"$cond": [{"$in": [{"$ifNull": [_cap("$c", 12), ""]}, ["-", ""]]},
                                                       {"$toLong": 0}, {"$toLong": _cap("$c", 12)}]}),
             }},
             {"$merge": {"into": self.parsed.name, "whenMatched": "fail", "whenNotMatched": "insert"}},

@@ -67,7 +67,7 @@ All four run in Docker with pinned images ([docker-compose.yml](../docker-compos
 
 - A line is valid when the envelope regex matches and its month is in `months.tsv`; anything else is malformed, kept with its raw text and counted, never dropped.
 - `log_date`, `log_hour` and `log_timestamp` are sliced from the regex groups. No engine uses date functions (they would convert time zones).
-- Missing parts are `''`, never NULL; bytes `-` is 0; counts are 64-bit.
+- Missing parts are `''`, never NULL; bytes `-`, missing or empty is 0; counts are 64-bit.
 - Q2 ties are broken by the path in UTF-8 byte order; Q3 errors are statuses 400–599, and hours with zero errors keep their row.
 - Every output file is PostgreSQL `COPY` text, columns in the order of `outputs.json`.
 

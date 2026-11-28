@@ -56,7 +56,7 @@ Envelope regex groups: 1 host, 4 day, 5 month, 6 year, 7 hour, 8 minute, 9 secon
 | `log_hour` | `cast(group 7 AS INT)` |
 | `http_method`, `resource_path`, `protocol_version` | request regex groups 1–3. If the request regex doesn't match, `resource_path` = fallback group 1 and the other two are `''`. |
 | `status_code` | `cast(group 12 AS INT)` |
-| `bytes_transferred` | `'-'` → `0`, then `cast(... AS BIGINT)` (64-bit: the byte total is 65.5 GB) |
+| `bytes_transferred` | `'-'`, missing or empty → `0` (`nvl` turns the NULL that `regexp_extract` returns for a missing token into `''`), then `cast(... AS BIGINT)` (64-bit: the byte total is 65.5 GB) |
 
 ## Queries
 

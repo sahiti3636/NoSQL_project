@@ -26,7 +26,7 @@ public class LogRecord implements Writable {
     public String resourcePath = "";
     public String protocolVersion = "";
     public int statusCode;
-    public long bytes;                   // '-' -> 0
+    public long bytes;                   // '-', missing or empty -> 0
 
     @Override
     public void write(DataOutput out) throws IOException {

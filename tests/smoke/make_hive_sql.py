@@ -19,7 +19,7 @@ SELECT CASE WHEN ok THEN 'OK' ELSE 'MALFORMED' END,
        if(ok, if(req RLIKE {REQ}, regexp_extract(req, {REQ}, 2), regexp_extract(req, {FB}, 1)), ''),
        if(ok, if(req RLIKE {REQ}, nvl(regexp_extract(req, {REQ}, 3), ''), ''), ''),
        if(ok, regexp_extract(line, {ENV}, 12), ''),
-       if(ok, if(regexp_extract(line, {ENV}, 13) = '-', '0', regexp_extract(line, {ENV}, 13)), '')
+       if(ok, if(nvl(regexp_extract(line, {ENV}, 13), '') IN ('-', ''), '0', regexp_extract(line, {ENV}, 13)), '')
 FROM (SELECT line,
              line RLIKE {ENV} AND str_to_map('{months}', ',', ':')[regexp_extract(line, {ENV}, 5)] IS NOT NULL AS ok,
              regexp_extract(line, {ENV}, 11) AS req

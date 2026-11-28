@@ -15,6 +15,19 @@ How we know the four engines are correct and give the same answers. Final checks
 | Database tests (`tests/integration/test_person_b.py`) | Q2/Q3 edge cases in MongoDB (binary tie-break, 64-bit bytes, zero-error hours, empty input) and the equivalence checker's refusals | **16 passed** | [database-tests.log](validation/database-tests.log) |
 | Full runs (below) | every engine at four batch sizes vs the answer key and vs each other | **all passed, all equivalent** | [final-runs.json](validation/final-runs.json), [benchmark-summary.log](validation/benchmark-summary.log) |
 
+## Missing or empty bytes (29 Nov 2026)
+
+The project statement says a missing bytes field or `-` means 0. The envelope regex used to require a number or `-` after the status code, so a line ending right after the status would have been malformed. The bytes token is now optional (`([0-9]{3})(?: ([0-9]+|-))? *$`, still 13 groups), and every engine maps a missing (null), empty or `-` group 13 to 0. See [contracts/README.md](../contracts/README.md).
+
+| Check | What it proves | Result | Log |
+| --- | --- | --- | --- |
+| `tests/test_bytes_field.py` (part of the unit tests) | numeric, `-`, missing, empty and two-space-empty bytes, 5,000,000,000 (64-bit) and 0 are valid with the right value; nonnumeric, `12x`, `-5`, two spaces before the number, an extra field, a missing status, a cut-off request and `alyssa.p` stay malformed; the reference engine's Q1–Q3. Expected values are written by hand in `tests/bytes_cases.py`, not computed by any parser | **6 passed**; with the old regex and code, 4 fail and 1 errors | [bytes-unit-tests.log](validation/bytes-unit-tests.log) |
+| `tests/integration/bytes_backends.py` | the same 16 lines through MongoDB, Hive, Pig and MapReduce: counts, Q1, Q2, Q3 and malformed rows, per batch and from `finalize()` | **all four PASSED**. With the new regex but the old engine code, Hive and Pig stored NULL bytes and MapReduce crashed, so each engine's own change is needed | [bytes-backends.log](validation/bytes-backends.log) |
+| Old vs new regex on both raw files (`scripts/bytes_old_vs_new.py`) | every one of the 3,461,613 lines gets the same valid/malformed decision and the same 13 captures | **0 differences**; 3,461,612 valid, 1 malformed (`alyssa.p`) | [bytes-regression.log](validation/bytes-regression.log) |
+| Full data, every engine at 1,000,000 lines per batch (`scripts/bytes_full_regression.py <engine>`) | every batch's Q1–Q3 and malformed rows, and the whole-run Q1–Q3, compared with the saved 1M run of the same engine in PostgreSQL, `reference/reference_results.json` and `validation/mongodb-final/` | **IDENTICAL for all four engines** (and the reference engine): every batch, the whole run and the malformed line; 3,461,613 records, 3,461,612 valid, 1 malformed. Nothing was loaded into PostgreSQL | [bytes-regression.log](validation/bytes-regression.log) |
+
+The NASA data has no line with a missing bytes field, so no stored result, benchmark or screenshot changes.
+
 ## Full runs: four engines × four batch sizes
 
 16 runs on 25 Nov 2026, the same input (one SHA-256 for both files). Each run read **3,461,613 records: 3,461,612 valid, 1 malformed** (`alyssa.p`, the truncated last line of July).

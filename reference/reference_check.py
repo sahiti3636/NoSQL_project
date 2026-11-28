@@ -1,5 +1,5 @@
 import re, sys, collections, json
-ENV = re.compile(r'^([^ ]+) ([^ ]+) ([^ ]+) \[([0-9]{2})/([A-Za-z]{3})/([0-9]{4}):([0-9]{2}):([0-9]{2}):([0-9]{2}) ([+-][0-9]{4})\] "(.*)" ([0-9]{3}) ([0-9]+|-) *$', re.S | re.A)
+ENV = re.compile(r'^([^ ]+) ([^ ]+) ([^ ]+) \[([0-9]{2})/([A-Za-z]{3})/([0-9]{4}):([0-9]{2}):([0-9]{2}):([0-9]{2}) ([+-][0-9]{4})\] "(.*)" ([0-9]{3})(?: ([0-9]+|-))? *$', re.S | re.A)
 ENV_DOT_NODOTALL = re.compile(ENV.pattern, re.A)  # what plain '.' would do
 REQ = re.compile(r'^ *([^ ]+) +(.*?)(?: +(HTTP/[0-9]+\.[0-9]+))? *$', re.S | re.A)
 TRIM = re.compile(r'^ *(.*?) *$', re.S | re.A)
@@ -25,7 +25,7 @@ for path in sys.argv[1:]:
         if not ENV_DOT_NODOTALL.match(s): nodotall_fail+=1
         host,_,_,dd,mon,yy,hh,mi,ss,tz,req,sc,b=m.groups()
         date=f'{yy}-{MON[mon]:02d}-{dd}'; hour=int(hh); sc=int(sc)
-        if b=='-': b=0; dash+=1
+        if b is None or b=='' or b=='-': b=0; dash+=1   # bytes '-', missing or empty -> 0
         else: b=int(b)
         if '"' in req: quote_in_req+=1
         r=REQ.match(req)
@@ -47,7 +47,7 @@ print('malformed lines:'); [print('  ', repr(x)[:160]) for x in bad]
 print('lines failing without DOTALL:', nodotall_fail, ' lines with tab:', tabline, ' quote inside request:', quote_in_req)
 print('request kinds', dict(reqkind))
 print('methods', meth.most_common()); print('protocols', proto.most_common())
-print('status', sorted(status.items())); print('bytes "-" count', dash, 'total bytes', totbytes, '> 2^31:', totbytes>2**31, '> 2^63?', totbytes>2**63)
+print('status', sorted(status.items())); print('bytes "-"/missing count', dash, 'total bytes', totbytes, '> 2^31:', totbytes>2**31, '> 2^63?', totbytes>2**63)
 print('distinct hosts', len(hosts), ' hosts differing only by case:', len(hosts)-len({h.lower() for h in hosts}))
 top=sorted(q2c.items(), key=lambda kv:(-kv[1], kv[0].encode()))
 print('Q2 rank 19-22:', [(i+1,k,v) for i,(k,v) in enumerate(top[18:22],18)])

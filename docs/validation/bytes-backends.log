@@ -1,0 +1,46 @@
+== mongodb
+  batch counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  final counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  batch q1         7 rows  OK
+  batch q2         7 rows  OK
+  batch q3         7 rows  OK
+  batch malformed  9 rows  OK
+  final q1         7 rows  OK
+  final q2         7 rows  OK
+  final q3         7 rows  OK
+  mongodb: PASSED
+== hive
+  batch counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  final counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  batch q1         7 rows  OK
+  batch q2         7 rows  OK
+  batch q3         7 rows  OK
+  batch malformed  9 rows  OK
+  final q1         7 rows  OK
+  final q2         7 rows  OK
+  final q3         7 rows  OK
+  hive: PASSED
+== pig
+  batch counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  final counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  batch q1         7 rows  OK
+  batch q2         7 rows  OK
+  batch q3         7 rows  OK
+  batch malformed  9 rows  OK
+  final q1         7 rows  OK
+  final q2         7 rows  OK
+  final q3         7 rows  OK
+  pig: PASSED
+== mapreduce
+  batch counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  final counts   (16, 7, 9)  expected (16, 7, 9)  OK
+  batch q1         7 rows  OK
+  batch q2         7 rows  OK
+  batch q3         7 rows  OK
+  batch malformed  9 rows  OK
+  final q1         7 rows  OK
+  final q2         7 rows  OK
+  final q3         7 rows  OK
+  mapreduce: PASSED
+summary: mongodb PASSED, hive PASSED, pig PASSED, mapreduce PASSED
+BYTES BACKEND CHECK PASSED 

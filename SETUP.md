@@ -103,6 +103,8 @@ The report shows the pipeline, run ID, start and finish time, runtime, batch siz
 ROUNDS=1 SIZES="500000 none" ./scripts/run_benchmarks.sh          # a quicker subset
 .venv/bin/python -m unittest discover -s tests/integration -p test_person_b.py -v
 .venv/bin/python tests/integration/mongodb_part_a.py              # every MongoDB parsed field vs Python
+.venv/bin/python tests/integration/bytes_backends.py              # bytes numeric/-/missing/empty in all 4 engines
+.venv/bin/python scripts/bytes_old_vs_new.py                      # optional bytes token changes nothing on the real data
 ```
 
 For fair timings, run benchmarks on mains power with Low Power Mode off and nothing else busy: a throttled laptop made every engine about 50% slower.

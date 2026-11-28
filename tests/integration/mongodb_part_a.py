@@ -58,7 +58,7 @@ try:
                 if not m or m.group(5) not in MON: yield (False, s_); continue
                 h, _, _, dd, mo, yy, hh, mi, ss, tz, rq, sc, by = m.groups(); r = REQ.match(rq)
                 me, pa, pr = (r.group(1), r.group(2), r.group(3) or "") if r else ("", FB.match(rq).group(1), "")
-                yield (True, h, f"{yy}-{MON[mo]}-{dd} {hh}:{mi}:{ss} {tz}", f"{yy}-{MON[mo]}-{dd}", int(hh), me, pa, pr, int(sc), 0 if by == "-" else int(by))
+                yield (True, h, f"{yy}-{MON[mo]}-{dd} {hh}:{mi}:{ss} {tz}", f"{yy}-{MON[mo]}-{dd}", int(hh), me, pa, pr, int(sc), 0 if by in (None, "", "-") else int(by))
     keys = ["host", "log_timestamp", "log_date", "log_hour", "http_method", "resource_path", "protocol_version", "status_code", "bytes_transferred"]
     cur = eng.parsed.find({}, {"_id": 0}).sort("n", 1).batch_size(50_000)
     mism = n = 0

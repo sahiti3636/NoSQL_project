@@ -40,7 +40,7 @@ import org.apache.hadoop.mapreduce.lib.output.TextOutputFormat;
  *   log_timestamp = log_date + " HH:MM:SS +hhmm", also sliced (the time as logged, zone kept)
  *   request    = request regex (method, path, protocol) or, when it does not match, the fallback
  *                regex gives the path and method/protocol are ''
- *   bytes '-'  = 0
+ *   bytes      = 0 when '-', missing or empty
  *
  * Usage: hadoop jar etl-mr.jar etl.mr.ParseJob <input> <workDir> <parsedDir> <malformedDir>
  *                                               <malformedTsv> <countsFile>
@@ -94,7 +94,7 @@ public class ParseJob {
             }
             rec.statusCode = Integer.parseInt(m.group(12));
             String bytes = m.group(13);
-            rec.bytes = "-".equals(bytes) ? 0L : Long.parseLong(bytes);
+            rec.bytes = (bytes == null || bytes.isEmpty() || "-".equals(bytes)) ? 0L : Long.parseLong(bytes);
 
             out.write("parsed", NullWritable.get(), rec);
             ctx.getCounter(Count.VALID).increment(1);

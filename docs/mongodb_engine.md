@@ -37,7 +37,7 @@ Python only moves bytes: MongoDB stores only valid UTF-8, so the bytes are decod
 | `log_hour` | `$toInt` of capture 7 |
 | `http_method`, `resource_path`, `protocol_version` | request regex captures 1–3; if it does not match, the fallback regex gives the path and the other two are `''` |
 | `status_code` | `$toInt` of capture 12 |
-| `bytes_transferred` | `'-'` → 0, otherwise `$toLong` (64-bit) |
+| `bytes_transferred` | `'-'`, missing or empty → 0 (`$ifNull` turns the null capture of a missing token into `''`), otherwise `$toLong` (64-bit) |
 
 `$dateFromString` is never used: it converts to UTC and would move every hour by 4.
 

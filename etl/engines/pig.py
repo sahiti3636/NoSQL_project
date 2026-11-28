@@ -26,7 +26,7 @@ Design choices
   * Lines end at \\n only (the -D option below); one trailing \\r is stripped. The batch folder
     (1 or 2 pieces) is loaded as is, never joined.
   * Month not in months.tsv -> malformed. log_date and log_timestamp are sliced from the regex
-    groups (no date functions). Missing parts are '' (never null); bytes '-' -> 0.
+    groups (no date functions). Missing parts are '' (never null); bytes '-', missing or empty -> 0.
   * Q2: top 20 by request_count desc, then resource_path in UTF-8 byte order (the Java UDF
     pig/src/etl/pig/Utf8Key.java, compiled once per run), picked in one reducer without a
     sampling job; distinct hosts only for the 20.
@@ -159,7 +159,7 @@ STORE counts INTO '{hc.container_path(out / "counts")}' USING PigStorage('\\t');
             regex groups (no date functions)
           * request regex gives method, path, protocol; when it does not match (and only then)
             the fallback regex gives the path and method/protocol are ''
-          * missing parts are '' never null; bytes '-' -> 0; bytes are long
+          * missing parts are '' never null; bytes '-', missing or empty -> 0; bytes are long
         """
         return f"""
 lines = FOREACH {raw} GENERATE REPLACE(line, '\\\\r\\\\z', '') AS line;
@@ -186,7 +186,7 @@ parsed = FOREACH with_req GENERATE
     (r IS NULL ? (chararray) RegexFind((chararray) e.$10, {self.fb}).$0 : (chararray) r.$1) AS resource_path,
     (r IS NULL ? '' : ((chararray) r.$2 IS NULL ? '' : (chararray) r.$2)) AS protocol_version,
     (int) e.$11 AS status_code,
-    ((chararray) e.$12 == '-' ? 0L : (long) e.$12) AS bytes;
+    ((e.$12 IS NULL OR (chararray) e.$12 == '' OR (chararray) e.$12 == '-') ? 0L : (long) e.$12) AS bytes;
 """
 
     # ------------------------------------------------------------------ Prajwal: whole run

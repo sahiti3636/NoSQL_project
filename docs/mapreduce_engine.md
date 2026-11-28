@@ -41,7 +41,7 @@ All four jobs of a batch run from **one** `hadoop jar` call: `etl.mr.RunJobs` re
 | `logHour` | `Integer.parseInt(group 7)` |
 | `httpMethod`, `resourcePath`, `protocolVersion` | request regex groups 1–3; if it does not match, the fallback regex gives the path and the other two are `""` |
 | `statusCode` | `Integer.parseInt(group 12)` |
-| `bytes` | `"-"` → 0, otherwise `Long.parseLong(group 13)` |
+| `bytes` | `"-"`, missing (`group(13)` is `null`) or empty → 0, otherwise `Long.parseLong(group 13)` |
 
 ## Q2 and Q3 (Tushaar)
 

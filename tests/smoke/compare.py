@@ -10,7 +10,7 @@ for raw in data:
     if not m or m.group(5) not in MON: exp.append(('MALFORMED',) + ('',) * 8); continue
     host, _, _, dd, mon, yy, hh, mi, ss, tz, req, sc, b = m.groups(); r = REQ.match(req)
     me, pa, pr = (r.group(1), r.group(2), r.group(3) or '') if r else ('', FB.match(req).group(1), '')
-    exp.append(('OK', host, f'{yy}-{MON[mon]}-{dd}', str(int(hh)), me, pa, pr, sc, '0' if b == '-' else b))
+    exp.append(('OK', host, f'{yy}-{MON[mon]}-{dd}', str(int(hh)), me, pa, pr, sc, '0' if b in (None, '', '-') else b))
 def unhive(line):  # Hive ESCAPED BY '\\': backslash + char = that char; unescaped tab = field separator
     out, cur, i = [], '', 0
     while i < len(line):

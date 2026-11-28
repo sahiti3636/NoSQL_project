@@ -5,7 +5,7 @@ Full reasoning: the team spec doc, "NASA Log ETL – Shared Contracts Spec".
 
 | File | What it fixes |
 | --- | --- |
-| `envelope.regex` | A line is valid iff it matches (and the month is in `months.tsv`). 13 groups: host, ident, user, day, month, year, hour, minute, second, tz, request, status, bytes |
+| `envelope.regex` | A line is valid iff it matches (and the month is in `months.tsv`). 13 groups: host, ident, user, day, month, year, hour, minute, second, tz, request, status, bytes. The bytes token is optional: group 13 is empty (null) when it is missing |
 | `request.regex` | Splits the request into method (1), resource_path (2), protocol_version (3, optional) |
 | `request_fallback.regex` | When `request.regex` does not match: resource_path = group 1, method = protocol = `''` |
 | `months.tsv` | Jan..Dec -> 01..12. Any other month name = malformed |
@@ -20,7 +20,8 @@ Full reasoning: the team spec doc, "NASA Log ETL – Shared Contracts Spec".
 - **Parsed fields (every engine keeps all nine):** `host`, `log_timestamp`, `log_date`, `log_hour`, `http_method`, `resource_path`, `protocol_version`, `status_code`, `bytes_transferred`.
 - **Dates:** build `log_date` (`YYYY-MM-DD`), `log_hour` (0-23) and `log_timestamp` (`YYYY-MM-DD HH:MM:SS -0400`: the logged time and zone, unchanged) by slicing regex groups. Never use engine date functions (MongoDB `$dateFromString` converts to UTC and shifts hours by 4).
 - **Q2 ties:** `request_count` descending, then `resource_path` in raw UTF-8 byte order (PostgreSQL `COLLATE "C"`, Hadoop `Text`, MongoDB simple collation). Java and Pig string comparison is UTF-16 order, which differs for characters above U+FFFF.
-- **Missing parts:** `''`, never NULL. `bytes` `-` -> 0. All byte counts are 64-bit.
+- **Missing parts:** `''`, never NULL. All byte counts are 64-bit.
+- **Bytes:** a number is kept; `-`, a missing token (`... 200` at the end of the line) or an empty one (`... 200 ` followed only by spaces) -> 0. Group 13 is then `-` or null (no match), depending on the case, so every engine must treat null, `''` and `-` alike: MongoDB `$ifNull`, Hive `nvl`, Pig `IS NULL`, Java `== null`, Python `None`. Anything else after the status (letters, `-5`, two spaces before the number, an extra field) is still malformed.
 - **No trim functions:** the regexes skip spaces themselves.
 - **Every valid line goes into every query.** No method or status filter, except Q3's 400-599 error rule.
 

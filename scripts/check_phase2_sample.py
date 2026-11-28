@@ -52,9 +52,9 @@ for s in lines:
     host, _, _, dd, mon, yy, hh, mi, ss, tz, req, sc, b = m.groups()
     r = REQ.match(req)
     me, pa, pr = (r.group(1), r.group(2), r.group(3) or "") if r else ("", FB.match(req).group(1), "")
-    rows.append((host, f"{yy}-{MON[mon]}-{dd}", int(hh), me, pa, pr, int(sc), 0 if b == "-" else int(b)))
+    rows.append((host, f"{yy}-{MON[mon]}-{dd}", int(hh), me, pa, pr, int(sc), 0 if b in (None, "", "-") else int(b)))
     parsed_exp.append([host, f"{yy}-{MON[mon]}-{dd} {hh}:{mi}:{ss} {tz}", f"{yy}-{MON[mon]}-{dd}", str(int(hh)),
-                       me, pa, pr, str(int(sc)), "0" if b == "-" else str(int(b))])
+                       me, pa, pr, str(int(sc)), "0" if b in (None, "", "-") else str(int(b))])
 
 q1 = collections.Counter(); q1b = collections.Counter()
 q2c = collections.Counter(); q2b = collections.Counter(); q2h = collections.defaultdict(set)

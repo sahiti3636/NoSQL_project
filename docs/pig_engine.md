@@ -41,7 +41,7 @@ The parse script and the three query scripts of a batch run from **one** `pig` c
 | `log_hour` | `(int)` group 7 |
 | `http_method`, `resource_path`, `protocol_version` | request regex groups 1–3. Only when it does not match is the fallback regex run: it gives `resource_path`, and the other two are `''` |
 | `status_code` | `(int)` group 12 |
-| `bytes` | `'-'` → `0L`, otherwise `(long)` group 13 |
+| `bytes` | `'-'`, missing (field 13 is null) or empty → `0L`, otherwise `(long)` group 13 |
 
 ## Queries
 

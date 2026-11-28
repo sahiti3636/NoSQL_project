@@ -32,6 +32,6 @@ db.raw.aggregate([
       { $cond: ['$r', cap('$r.captures', 1), cap('$f.captures', 0)] },
       { $cond: ['$r', { $ifNull: [cap('$r.captures', 2), ''] }, ''] },
       cap('$c', 11),
-      { $cond: [{ $eq: [cap('$c', 12), '-'] }, '0', cap('$c', 12)] }
+      { $cond: [{ $in: [{ $ifNull: [cap('$c', 12), ''] }, ['-', '']] }, '0', cap('$c', 12)] }
     ], ['MALFORMED', '', '', '', '', '', '', '', '']] } } }
 ]).forEach(d => print(JSON.stringify(d.v)));
