@@ -113,6 +113,7 @@ project_handwritten_discussion_architecture/   Phase 1 handwritten design notes
 
 ## Documentation
 
+- [Video presentation (Google Drive)](https://drive.google.com/file/d/1yeGmV1FED2B85vijKXwDY8FkKlrp7K19/view?usp=sharing)
 - [Final report (PDF)](report/final_report.pdf) · [Phase 1 report (PDF)](report/phase1_report.pdf)
 - [Architecture](docs/ARCHITECTURE.md) · [MongoDB](docs/mongodb_engine.md) · [Hive](docs/hive_engine.md) · [MapReduce](docs/mapreduce_engine.md) · [Pig](docs/pig_engine.md)
 - [Database schema and load scripts](docs/DATABASE.md) · [ER diagram](docs/schema_er.png)

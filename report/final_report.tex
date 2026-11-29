@@ -6,7 +6,9 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,84,180}
+\hypersetup{colorlinks=true, urlcolor=linkblue, linkcolor=black, citecolor=black}
 \graphicspath{{../docs/}}
 \lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, breakatwhitespace=false,
         columns=fullflexible, frame=single, framerule=0.3pt, rulecolor=\color{gray},
@@ -21,7 +23,8 @@ Server Logs on Pig, MapReduce, MongoDB and Hive}
 
 \author{\IEEEauthorblockN{Sahiti (BT2024163) \quad Tushaar (BT2024022) \quad Aman (BT2024123) \quad Prajwal (BT2024245)}
 \IEEEauthorblockA{\textit{DAS 839 NoSQL Systems, End-Semester Project, Final Report}\\
-\url{https://github.com/sahiti3636/NoSQL_project}}}
+\textbf{Code:} \href{https://github.com/sahiti3636/NoSQL_project}{github.com/sahiti3636/NoSQL\_project} \quad
+\textbf{Video:} \href{https://drive.google.com/file/d/1yeGmV1FED2B85vijKXwDY8FkKlrp7K19/view?usp=sharing}{Google Drive}}}
 
 \maketitle
 
@@ -37,6 +40,32 @@ for every batch and for the whole run. The engines differ mainly in a fixed cost
 about 0~s for MongoDB, 1.8~s for MapReduce, 8~s for Hive and 4.3~s for Pig. With large
 batches MapReduce is fastest (51~s without batching); with small batches MongoDB is.
 \end{abstract}
+
+\section{Submission Contents}
+Table~\ref{tab:submission} lists what the final phase requires and where to find it. All paths
+are in the \href{https://github.com/sahiti3636/NoSQL_project}{Git repository}.
+
+\begin{table}[h]
+\centering
+\caption{Final submission}
+\label{tab:submission}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}L{3.0cm}L{5.2cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where} \\
+\midrule
+1.\ Source code and scripts & \code{etl/} (controller, four engines, loader, report),
+  \code{mapreduce/src/}, \code{pig/src/}, \code{scripts/} \\
+2.\ Git repository & \href{https://github.com/sahiti3636/NoSQL_project}{github.com/sahiti3636/NoSQL\_project} \\
+3.\ Compact report (PDF) & this document, \code{report/final\_report.pdf} \\
+4.\ Video presentation & \href{https://drive.google.com/file/d/1yeGmV1FED2B85vijKXwDY8FkKlrp7K19/view?usp=sharing}{Google Drive} \\
+5.\ Schema and load scripts & \code{sql/schema.sql}, \code{etl/loader.py};
+  guide and ER diagram in \code{docs/DATABASE.md} \\
+6.\ Sample outputs, screenshots & \code{docs/sample\_outputs/}, \code{docs/screenshots/} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Team and Work Division}
 Each engine was built by two members: one took ingestion, parsing, malformed records and Q1, the
@@ -228,7 +257,7 @@ Q2 ties are broken by the path in UTF-8 byte order everywhere (PostgreSQL \code{
 Hadoop \code{Text}, MongoDB simple collation, Pig UDF), because Java and Pig string comparison
 orders characters above U+FFFF differently; a test with 21 tied paths checks the cut-off.
 
-\section{Result Schema}
+\section{Result Schema}\label{sec:schema}
 PostgreSQL schema \code{etl} (\code{sql/schema.sql}):
 \begin{itemize}
 \item \code{etl\_run}: pipeline, batch size, status, start/finish, runtime, total/valid/malformed
