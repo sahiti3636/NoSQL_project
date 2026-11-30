@@ -26,6 +26,7 @@ DAS 839 NoSQL Systems, end-semester project. **Final report:** [report/final_rep
 - **PostgreSQL** (`sql/schema.sql`) stores each batch's results and the whole-run results with run, batch and query metadata; constraints reject inconsistent data.
 - **The report** (`python -m etl report`) shows a run's results with its execution metadata, and compares the engines.
 - **The equivalence checker** (`python -m etl.compare`) compares two runs of any two engines row by row.
+- **The web dashboard** (`ui/`) does the same from a browser. You pick an engine, input and batch size, start the run and watch its output live. It also shows every run's report, the PostgreSQL tables, the engine comparison and the runtime charts. It runs the same `python -m etl run` command and reads the same PostgreSQL views.
 
 ## Results
 
@@ -73,6 +74,11 @@ You need Docker Desktop (6 GB+ memory) and Python 3. Full instructions, includin
    .venv/bin/python -m etl report --pipeline pig
    .venv/bin/python -m etl report --compare
    ```
+5. Optional: open the web dashboard. This needs Node.js 20 or later.
+   ```bash
+   cd ui && npm install && npm run dev
+   ```
+   Then open http://localhost:3000. Runs on the Sample and Edge cases inputs are stored in a separate `nasa_etl_scratch` database, so they never change the full-data reports. Details: [ui/README.md](ui/README.md).
 
 ## Commands
 
@@ -104,6 +110,7 @@ sql/            PostgreSQL schema, report views, run inspection, row-by-row comp
 reference/      Python reference implementation and expected results
 tests/          unit tests, smoke test (2,038 tricky lines), database tests
 scripts/        benchmarks, setup checks, reference check, Windows smoke-test launcher
+ui/             web dashboard (Next.js, TypeScript, Tailwind): run pipelines, reports, comparison
 docs/           architecture, database schema, one page per engine, benchmarks, validation,
                 sample outputs, screenshots
 presentation/   video slides, demo script and demo queries
@@ -118,7 +125,7 @@ project_handwritten_discussion_architecture/   Phase 1 handwritten design notes
 - [Architecture](docs/ARCHITECTURE.md) · [MongoDB](docs/mongodb_engine.md) · [Hive](docs/hive_engine.md) · [MapReduce](docs/mapreduce_engine.md) · [Pig](docs/pig_engine.md)
 - [Database schema and load scripts](docs/DATABASE.md) · [ER diagram](docs/schema_er.png)
 - [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Sample outputs](docs/sample_outputs/) · [Screenshots](docs/screenshots/)
-- [Setup](SETUP.md) · [Windows](docs/WINDOWS.md) · [Project summary](PROJECT_SUMMARY.md)
+- [Setup](SETUP.md) · [Windows](docs/WINDOWS.md) · [Web dashboard](ui/README.md) · [Project summary](PROJECT_SUMMARY.md)
 
 ## Team
 
