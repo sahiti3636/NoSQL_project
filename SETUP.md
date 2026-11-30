@@ -96,6 +96,16 @@ python3 -m venv .venv
 
 The report shows the pipeline, run ID, start and finish time, runtime, batch size (or "no batching"), number of batches, average batch size, per-batch counts and times, per-query times, and the Q1–Q3 results.
 
+## 6b. Demo UI (optional)
+
+A web page that starts runs and shows the reports, built on the same command and the same PostgreSQL views. Needs Node.js 20 or later:
+
+```bash
+cd ui && npm install && npm run dev        # then open http://localhost:3000
+```
+
+Runs on the Sample and Edge cases inputs go to a separate `nasa_etl_scratch` database, so they never change the full-data reports. Details: [ui/README.md](ui/README.md).
+
 ## 7. Benchmarks and database tests
 
 ```bash
